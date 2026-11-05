@@ -5,24 +5,46 @@ import java.util.List;
 //import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import br.edu.ifpe.oxefood_api.api.acesso.Perfil;
+import br.edu.ifpe.oxefood_api.api.acesso.PerfilRepository;
+import br.edu.ifpe.oxefood_api.api.acesso.Usuario;
+import br.edu.ifpe.oxefood_api.api.acesso.UsuarioService;
 import jakarta.transaction.Transactional;
 
 @Service
 public class ClienteService {
 
     private final ClienteRepository repository;
+    private final EnderecoClienteRepository enderecoClienteRepository;
+    private final UsuarioService usuarioService;
+    private final PerfilRepository perfilUsuarioRepository;
 
-    public ClienteService(ClienteRepository repository) {
+
+    public ClienteService(ClienteRepository repository, EnderecoClienteRepository enderecoClienteRepository, UsuarioService usuarioService, PerfilRepository perfilUsuarioRepository) {
        this.repository = repository;
+        this.enderecoClienteRepository = enderecoClienteRepository;
+        this.usuarioService = usuarioService;
+        this.perfilUsuarioRepository = perfilUsuarioRepository;
+
     }
 
     public Cliente build(ClienteDTO dto) {
-        Cliente cliente = new Cliente();
-        
-        if (dto.getId() != null) { // Consultado para a alteração
+              Cliente cliente = null;
+
+        if (dto.getId() == null) { // Montado para o cadastro
+
+            cliente = new Cliente();
+
+            Usuario usuario = new Usuario();
+            usuario.setUsername(dto.getEmail());
+            usuario.setPassword(dto.getPassword());
+            usuario.getRoles().add(new Perfil(Perfil.ROLE_CLIENTE));
+            cliente.setUsuario(usuario);
+
+        } else { // Consultado para a alteração
             cliente = repository.findById(dto.getId()).get();
         }
-
+        
         cliente.setNome(dto.getNome());
         cliente.setDataNascimento(dto.getDataNascimento());
         cliente.setCpf(dto.getCpf());
@@ -30,15 +52,25 @@ public class ClienteService {
         cliente.setFoneFixo(dto.getFoneFixo());
 
         return cliente;
-    }
+}
+
 
     @Transactional
     public Cliente cadastrar(ClienteDTO dto) {
 
         Cliente cliente = build(dto);
+
+        usuarioService.save(cliente.getUsuario());
+
+        for (Perfil perfil : cliente.getUsuario().getRoles()) {
+            perfil.setHabilitado(Boolean.TRUE);
+            perfilUsuarioRepository.save(perfil);
+        }
+
         cliente.setHabilitado(true);
         return repository.save(cliente);
-    }
+   }
+
 
     public List<Cliente> listar() {
         return repository.findAll();
