@@ -1,4 +1,4 @@
-package br.edu.ifpe.oxefood_api.api.categoriaproduto;
+package br.edu.ifpe.oxefood_api.api.produto;
 
 import java.util.List;
 
@@ -12,23 +12,23 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/categoriaproduto")
 public class CategoriaProdutoController {
-    
-      private final CategoriaProdutoService categoriaProdutoService;
 
-  public CategoriaProdutoController(CategoriaProdutoService service) {
-    this.categoriaProdutoService = service;
-}
+    private final CategoriaProdutoService categoriaProdutoService;
+
+    public CategoriaProdutoController(CategoriaProdutoService service) {
+        
+        this.categoriaProdutoService = service;
+    }
 
     @PostMapping
-    public ResponseEntity<CategoriaProduto> cadastrar(@RequestBody @Valid CategoriaProdutoDTO dto) {
+    public ResponseEntity<CategoriaProduto> cadastrar(@RequestBody CategoriaProdutoDTO dto) {
 
-        CategoriaProduto categoriaProdutoCadastrado = categoriaProdutoService.cadastrar(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaProdutoCadastrado);
+        CategoriaProduto categoriaCadastrada = categoriaProdutoService.cadastrar(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaCadastrada);
     }
 
     @GetMapping
@@ -44,16 +44,17 @@ public class CategoriaProdutoController {
     }
 
     @PutMapping
-    public ResponseEntity<CategoriaProduto> atualizar(@RequestBody @Valid CategoriaProdutoDTO dto) {
+    public ResponseEntity<CategoriaProduto> atualizar(@RequestBody CategoriaProdutoDTO dto) {
 
-        CategoriaProduto categoriaProdutoAtualizado = categoriaProdutoService.atualizar(dto);
-        return ResponseEntity.ok(categoriaProdutoAtualizado);
+	    CategoriaProduto categoriaAtualizada = categoriaProdutoService.atualizar(dto);
+	    return ResponseEntity.ok(categoriaAtualizada);
     }
-    
+
     @DeleteMapping("/{id}")
-   public ResponseEntity<Void> remover(@PathVariable Long id) {
+    public ResponseEntity<Void> remover(@PathVariable Long id) {
 
         categoriaProdutoService.remover(id);
         return ResponseEntity.noContent().build();
-   }
+    }
+
 }

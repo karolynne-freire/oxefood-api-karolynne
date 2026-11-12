@@ -1,6 +1,7 @@
 package br.edu.ifpe.oxefood_api.api.cliente;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import br.edu.ifpe.oxefood_api.api.acesso.Usuario;
 import br.edu.ifpe.oxefood_api.util.EntidadeAuditavel;
@@ -17,6 +18,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.SQLRestriction;
+
 @Entity
 @Table(name = "Cliente")
 @SQLRestriction("habilitado = true")

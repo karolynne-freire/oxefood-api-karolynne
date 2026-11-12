@@ -1,5 +1,6 @@
 package br.edu.ifpe.oxefood_api.api.cliente;
 
+import java.util.ArrayList;
 import java.util.List;
 
 //import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import br.edu.ifpe.oxefood_api.api.acesso.Perfil;
 import br.edu.ifpe.oxefood_api.api.acesso.PerfilRepository;
 import br.edu.ifpe.oxefood_api.api.acesso.Usuario;
 import br.edu.ifpe.oxefood_api.api.acesso.UsuarioService;
+import br.edu.ifpe.oxefood_api.util.EmailSender;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -18,9 +20,11 @@ public class ClienteService {
     private final EnderecoClienteRepository enderecoClienteRepository;
     private final UsuarioService usuarioService;
     private final PerfilRepository perfilUsuarioRepository;
+    private final EmailSender emailSender;
 
 
-    public ClienteService(ClienteRepository repository, EnderecoClienteRepository enderecoClienteRepository, UsuarioService usuarioService, PerfilRepository perfilUsuarioRepository) {
+    public ClienteService(ClienteRepository repository, EnderecoClienteRepository enderecoClienteRepository, UsuarioService usuarioService, PerfilRepository perfilUsuarioRepository, EmailSender emailSender) {
+        this.emailSender = emailSender;
        this.repository = repository;
         this.enderecoClienteRepository = enderecoClienteRepository;
         this.usuarioService = usuarioService;
@@ -53,10 +57,30 @@ public class ClienteService {
 
         return cliente;
 }
+public EnderecoCliente buildEnderecoCliente(EnderecoClienteDTO dto, Long id) {
+
+       EnderecoCliente endereco = null;
+
+       if (id == null) { // Montado para o cadastro
+           endereco = new EnderecoCliente();
+       } else { // Consultado para a alteração
+           endereco = enderecoClienteRepository.findById(id).get();
+       }
+
+       endereco.setRua(dto.getRua());
+       endereco.setNumero(dto.getNumero());
+       endereco.setBairro(dto.getBairro());
+       endereco.setCep(dto.getCep());
+       endereco.setCidade(dto.getCidade());
+       endereco.setEstado(dto.getEstado());
+       endereco.setComplemento(dto.getComplemento());
+
+       return endereco;
+   }
 
 
     @Transactional
-    public Cliente cadastrar(ClienteDTO dto) {
+    public Cliente cadastrar(ClienteDTO dto, Usuario usuarioLogado) {
 
         Cliente cliente = build(dto);
 
@@ -67,8 +91,13 @@ public class ClienteService {
             perfilUsuarioRepository.save(perfil);
         }
 
+        cliente.setCriadoPor(usuarioLogado);
         cliente.setHabilitado(true);
-        return repository.save(cliente);
+
+        Cliente clienteSalvo = repository.save(cliente);
+        emailSender.enviarEmailConfirmacaoCadastroCliente(clienteSalvo);
+
+        return clienteSalvo;
    }
 
 
@@ -81,8 +110,9 @@ public class ClienteService {
     }
 
     @Transactional
-    public Cliente atualizar(ClienteDTO dto) {
+    public Cliente atualizar(ClienteDTO dto, Usuario usuarioLogado) {
         Cliente cliente = build(dto);
+        cliente.setUltimaModificacaoPor(usuarioLogado);
         return repository.save(cliente);
     }
 
@@ -94,4 +124,52 @@ public class ClienteService {
 
         repository.save(cliente);
    }
+
+    @Transactional
+    public EnderecoCliente adicionarEnderecoCliente(Long clienteId, EnderecoClienteDTO dto) {
+
+        EnderecoCliente endereco = buildEnderecoCliente(dto, null);
+
+        Cliente cliente = this.buscarPorId(clienteId);
+            
+        //Primeiro salva o EnderecoCliente:
+
+        endereco.setCliente(cliente);
+        endereco.setHabilitado(Boolean.TRUE);
+        enderecoClienteRepository.save(endereco);
+    
+        //Depois acrescenta o endereço criado ao cliente e atualiza o cliente:
+
+        List<EnderecoCliente> listaEnderecoCliente = cliente.getEnderecos();
+    
+        if (listaEnderecoCliente == null) {
+            listaEnderecoCliente = new ArrayList<EnderecoCliente>();
+        }
+    
+        listaEnderecoCliente.add(endereco);
+        cliente.setEnderecos(listaEnderecoCliente);
+        repository.save(cliente);
+    
+        return endereco;
+   	}
+
+    @Transactional
+    public EnderecoCliente atualizarEnderecoCliente(Long id, EnderecoClienteDTO dto) {
+
+        EnderecoCliente endereco = buildEnderecoCliente(dto, id);
+        return enderecoClienteRepository.save(endereco);
+    }
+
+    @Transactional
+    public void removerEnderecoCliente(Long idEndereco) {
+
+        EnderecoCliente endereco = enderecoClienteRepository.findById(idEndereco).get();
+        endereco.setHabilitado(Boolean.FALSE);
+        enderecoClienteRepository.save(endereco);
+
+        Cliente cliente = this.buscarPorId(endereco.getCliente().getId());
+        cliente.getEnderecos().remove(endereco);
+        repository.save(cliente);
+    }
+
 }

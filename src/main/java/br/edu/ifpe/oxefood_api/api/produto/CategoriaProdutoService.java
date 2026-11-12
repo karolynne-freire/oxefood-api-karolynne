@@ -1,54 +1,71 @@
-package br.edu.ifpe.oxefood_api.api.categoriaproduto;
+package br.edu.ifpe.oxefood_api.api.produto;
+
 import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import jakarta.transaction.Transactional;
 
+@Service
 public class CategoriaProdutoService {
     
-
     private final CategoriaProdutoRepository repository;
 
     public CategoriaProdutoService(CategoriaProdutoRepository repository) {
-       this.repository = repository;
+        
+        this.repository = repository;
     }
 
     public CategoriaProduto build(CategoriaProdutoDTO dto) {
-        CategoriaProduto categoria = new CategoriaProduto();
-        
-        if (dto.getId() != null) { // Consultado para a alteração
+
+        CategoriaProduto categoria = null;
+
+        if (dto.getId() == null) { //Montado para o cadastro
+
+            categoria = new CategoriaProduto();
+
+        } else { //Consultado para a alteração
+
             categoria = repository.findById(dto.getId()).get();
         }
-        
+
         categoria.setDescricao(dto.getDescricao());
+
         return categoria;
     }
 
     @Transactional
     public CategoriaProduto cadastrar(CategoriaProdutoDTO dto) {
 
-        CategoriaProduto categoriaProduto = build(dto);
-       categoriaProduto.setHabilitado(true);
-        return repository.save(categoriaProduto);
+        CategoriaProduto categoria = build(dto);
+        categoria.setHabilitado(true);
+        return repository.save(categoria);
     }
 
     public List<CategoriaProduto> listar() {
+
         return repository.findAll();
     }
 
     public CategoriaProduto buscarPorId(Long id) {
+
         return repository.findById(id).get();
     }
 
     @Transactional
     public CategoriaProduto atualizar(CategoriaProdutoDTO dto) {
-       CategoriaProduto categoriaProduto = build(dto);
-        return repository.save(categoriaProduto);
+
+        CategoriaProduto categoria = build(dto);
+	    return repository.save(categoria);
     }
 
     @Transactional
-   public void remover(Long id) {
+    public void remover(Long id) {
 
-        CategoriaProduto categoriaProduto = repository.findById(id).get();
-        categoriaProduto.setHabilitado(false);
-        repository.save(categoriaProduto);
-   }
+        CategoriaProduto categoria = repository.findById(id).get();
+        categoria.setHabilitado(false);
+
+        repository.save(categoria);
+    }
+
 }

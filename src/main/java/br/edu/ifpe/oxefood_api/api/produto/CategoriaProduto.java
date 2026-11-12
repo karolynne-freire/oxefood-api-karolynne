@@ -1,4 +1,4 @@
-package br.edu.ifpe.oxefood_api.api.categoriaproduto;
+package br.edu.ifpe.oxefood_api.api.produto;
 
 import org.hibernate.annotations.SQLRestriction;
 
@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 @Entity
 @Table(name = "CategoriaProduto")
 @SQLRestriction("habilitado = true")
@@ -19,10 +18,9 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-
-public class CategoriaProduto extends EntidadeAuditavel{
-
-@Column (nullable = false, length = 100)
-   private String descricao;
+public class CategoriaProduto extends EntidadeAuditavel  {
     
+    @Column
+    private String descricao;
+
 }
