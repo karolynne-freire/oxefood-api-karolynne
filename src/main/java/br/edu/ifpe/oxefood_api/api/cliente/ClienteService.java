@@ -95,7 +95,7 @@ public EnderecoCliente buildEnderecoCliente(EnderecoClienteDTO dto, Long id) {
         cliente.setHabilitado(true);
 
         Cliente clienteSalvo = repository.save(cliente);
-        emailSender.enviarEmailConfirmacaoCadastroCliente(clienteSalvo);
+        //emailSender.enviarEmailConfirmacaoCadastroCliente(clienteSalvo);
 
         return clienteSalvo;
    }
