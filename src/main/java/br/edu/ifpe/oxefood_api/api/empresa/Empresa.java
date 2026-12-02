@@ -41,4 +41,8 @@ public class Empresa extends EntidadeAuditavel {
 
     @Column(length = 20)
     private String foneAlternativo;
+
+    @Column
+    private String imagem;
+
 }

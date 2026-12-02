@@ -1,6 +1,10 @@
 package br.edu.ifpe.oxefood_api.api.empresa;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import br.edu.ifpe.oxefood_api.api.produto.Produto;
+import br.edu.ifpe.oxefood_api.util.Util;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -57,4 +61,19 @@ public class EmpresaService {
         empresa.setHabilitado(false);
         repository.save(empresa);
     }
+
+    @Transactional
+public Empresa saveImage(Long id, MultipartFile imagem) {
+
+Empresa empresa = buscarPorId(id);
+
+String imagemUpada = Util.fazerUploadImagem(imagem);
+
+if (imagemUpada != null) {
+empresa.setImagem(imagemUpada);
+}
+
+return repository.save(empresa);
+}
+
 }

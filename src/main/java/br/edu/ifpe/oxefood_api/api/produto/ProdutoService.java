@@ -1,19 +1,26 @@
 package br.edu.ifpe.oxefood_api.api.produto;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import br.edu.ifpe.oxefood_api.api.empresa.EmpresaRepository;
+import br.edu.ifpe.oxefood_api.util.Util;
 import jakarta.transaction.Transactional;
 //import br.edu.ifpe.oxefood_api.exception.ProdutoException;
 
 @Service
 public class ProdutoService {
-
     private final ProdutoRepository repository;
     private final EmpresaRepository empresaRepository;
+    private final CategoriaProdutoRepository categoriaProdutoRepository;
 
-    public ProdutoService(ProdutoRepository repository, EmpresaRepository empresaRepository) {
+    public ProdutoService(
+            ProdutoRepository repository,
+            EmpresaRepository empresaRepository,
+            CategoriaProdutoRepository categoriaProdutoRepository) {
         this.repository = repository;
         this.empresaRepository = empresaRepository;
+        this.categoriaProdutoRepository = categoriaProdutoRepository;
     }
 
     public Produto build(ProdutoDTO dto) {
@@ -25,6 +32,12 @@ public class ProdutoService {
 
         if (dto.getIdEmpresa() != null) {
             produto.setEmpresa(empresaRepository.findById(dto.getIdEmpresa()).orElse(null));
+        }
+
+        if (dto.getIdCategoria() != null) {
+            produto.setCategoria(categoriaProdutoRepository.findById(dto.getIdCategoria()).orElse(null));
+        } else {
+            produto.setCategoria(null);
         }
 
         produto.setCodigo(dto.getCodigo());
@@ -105,6 +118,21 @@ public List<Produto> filtrar(String codigo, String titulo, Long idCategoria) {
 
        return listaProdutos;
 }
+
+@Transactional
+public Produto saveImage(Long id, MultipartFile imagem) {
+
+Produto produto = buscarPorId(id);
+
+String imagemUpada = Util.fazerUploadImagem(imagem);
+
+if (imagemUpada != null) {
+produto.setImagem(imagemUpada);
+}
+
+return repository.save(produto);
+}
+
 
 
 }

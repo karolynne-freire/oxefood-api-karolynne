@@ -23,9 +23,16 @@ import org.hibernate.annotations.SQLRestriction;
 @Builder
 public class Produto extends EntidadeAuditavel {
 
+  
+
+   
     @ManyToOne
     @JoinColumn(name = "id_empresa")
     private Empresa empresa;
+
+     @ManyToOne
+    private CategoriaProduto categoria;
+
 
     @Column(nullable = false, length = 50)
     private String codigo;
@@ -44,4 +51,8 @@ public class Produto extends EntidadeAuditavel {
 
     @Column
     private Integer tempoEntregaMaximo;
+
+    @Column
+    private String imagem;
+
 }

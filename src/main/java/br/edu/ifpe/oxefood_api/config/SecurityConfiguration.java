@@ -52,6 +52,7 @@ public class SecurityConfiguration {
                    Perfil.ROLE_FUNCIONARIO_USER) //Consulta de produto
 
                .requestMatchers(HttpMethod.POST, "/api/produto").hasAnyAuthority(
+                   Perfil.ROLE_CLIENTE,
                    Perfil.ROLE_FUNCIONARIO_ADMIN,
                    Perfil.ROLE_FUNCIONARIO_USER) //Cadastro de produto
 

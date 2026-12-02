@@ -11,9 +11,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.edu.ifpe.oxefood_api.api.acesso.UsuarioService;
+import br.edu.ifpe.oxefood_api.api.produto.Produto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -75,6 +77,12 @@ public class ClienteController {
         return ResponseEntity.noContent().build();
    }
 
+   @PostMapping("/filtrar")
+public List<Cliente> filtrar(
+        @RequestParam(value = "nome", required = false) String nome,
+        @RequestParam(value = "cpf", required = false) String cpf) {
 
+    return clienteService.filtrar(nome, cpf);
+}
 
 }

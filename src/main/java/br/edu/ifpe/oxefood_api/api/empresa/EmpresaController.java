@@ -3,7 +3,9 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import br.edu.ifpe.oxefood_api.api.produto.Produto;
 import jakarta.validation.Valid;
 
 @RestController
@@ -43,4 +45,13 @@ public class EmpresaController {
         empresaService.remover(id);
         return ResponseEntity.noContent().build();
     }
+
+        @PostMapping("/{id}")
+    public ResponseEntity<Empresa> saveImage(@PathVariable Long id,
+            @RequestParam(value = "imagem", required = true) MultipartFile imagem) {
+
+        Empresa empresa = empresaService.saveImage(id, imagem);
+        return ResponseEntity.status(HttpStatus.CREATED).body(empresa);
+    }
+
 }

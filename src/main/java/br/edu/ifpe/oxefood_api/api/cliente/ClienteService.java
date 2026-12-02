@@ -172,4 +172,24 @@ public EnderecoCliente buildEnderecoCliente(EnderecoClienteDTO dto, Long id) {
         repository.save(cliente);
     }
 
+    public List<Cliente> filtrar(String nome, String cpf) {
+
+    List<Cliente> listaClientes = repository.findAll();
+
+    if ((nome != null && !"".equals(nome)) &&
+        (cpf == null || "".equals(cpf))) {
+        listaClientes = repository.findByNomeContainingIgnoreCaseOrderByNomeAsc(nome);
+    } else if (
+        (nome == null || "".equals(nome)) &&
+        (cpf != null && !"".equals(cpf))) {
+        listaClientes = repository.consultarPorCpf(cpf);
+    } else if (
+        (nome != null && !"".equals(nome)) &&
+        (cpf != null && !"".equals(cpf))) {
+        listaClientes = repository.consultarPorNomeECpf(nome, cpf);
+    }
+
+    return listaClientes;
+}
+
 }

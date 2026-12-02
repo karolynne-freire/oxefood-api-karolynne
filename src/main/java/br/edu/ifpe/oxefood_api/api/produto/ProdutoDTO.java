@@ -30,4 +30,6 @@ public class ProdutoDTO {
     private Integer tempoEntregaMinimo;
 
     private Integer tempoEntregaMaximo;
+
+    private Long idCategoria;
 }
